@@ -1,0 +1,210 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.3">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Ward Inventory&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body { font-family: Arial; padding: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>table { border-collapse: collapse; width: 100%; margin-top: 10px;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>th, td { border: 1px solid #ccc; padding: 6px; text-align: center; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input { text-align: center; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h2&gt;Ward Inventory System&lt;/h2&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">📅 วันที่: &lt;input type="date" id="date"&gt;</p>
+<p class="p1">👩‍⚕️ รหัสพนักงาน: &lt;input type="text" id="staff" maxlength="6"&gt;</p>
+<p class="p1">&lt;button onclick="saveData()"&gt;💾 บันทึก&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;br&gt;&lt;br&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">📂 ดูย้อนหลัง:</p>
+<p class="p1">&lt;select id="history" onchange="loadData()"&gt;&lt;/select&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;table id="table"&gt;&lt;/table&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">const codeBook = {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>gown_standard: 20,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>gown_C1: 10,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>gown_suction: 10,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>alcohol: 10,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>suction_cath: 15,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>finger_tip: 1,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>syringe: 1,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>medivac: 1,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>crd: 1</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">// ตรวจวันเสาร์</p>
+<p class="p1">function isSaturday(dateStr) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!dateStr) return false;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return new Date(dateStr).getDay() === 6;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// สร้างตาราง</p>
+<p class="p1">function createTable() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const table = document.getElementById("table");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>table.innerHTML = "";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const saturday = isSaturday(document.getElementById("date").value);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>let header = `</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Bed&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Standard&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Contact&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Suction&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Feeding&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Gown&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Alcohol&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Suction&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Finger&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;th&gt;Syringe&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (saturday) header += `&lt;th&gt;Medivac&lt;/th&gt;&lt;th&gt;CRD&lt;/th&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>header += `&lt;/tr&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>table.innerHTML += header;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>for (let i = 1; i &lt;= 15; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let row = `</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td&gt;${i}&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td&gt;&lt;input type="checkbox" onchange="calc(this)"&gt;&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td&gt;&lt;input type="checkbox" onchange="calc(this)"&gt;&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td&gt;&lt;input type="checkbox" onchange="calc(this)"&gt;&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td&gt;&lt;input type="checkbox" onchange="calc(this)"&gt;&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td class="gown"&gt;0&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td class="alcohol"&gt;0&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td class="suction"&gt;0&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td class="finger"&gt;0&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;td class="syringe"&gt;0&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (saturday) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>row += `&lt;td class="medivac"&gt;0&lt;/td&gt;&lt;td class="crd"&gt;0&lt;/td&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>row += `&lt;/tr&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>table.innerHTML += row;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// คำนวณ</p>
+<p class="p1">function calc(el) {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const row = el.closest("tr");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const checks = row.querySelectorAll("input");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>let gown = 0, alcohol = 10, suction = 0, finger = 1, syringe = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (checks[0].checked) gown += codeBook.gown_standard;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (checks[1].checked) gown += codeBook.gown_C1;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (checks[2].checked) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gown += codeBook.gown_suction;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>suction += codeBook.suction_cath;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (checks[3].checked) syringe += codeBook.syringe;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>row.querySelector(".gown").innerText = gown;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>row.querySelector(".alcohol").innerText = alcohol;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>row.querySelector(".suction").innerText = suction;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>row.querySelector(".finger").innerText = finger;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>row.querySelector(".syringe").innerText = syringe;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (isSaturday(document.getElementById("date").value)) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>row.querySelector(".medivac").innerText = codeBook.medivac;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>row.querySelector(".crd").innerText = codeBook.crd;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// บันทึก</p>
+<p class="p1">function saveData() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const date = document.getElementById("date").value;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const staff = document.getElementById("staff").value;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!date) return alert("กรุณาเลือกวันที่");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!/^\d{6}$/.test(staff)) return alert("รหัสต้อง 6 หลัก");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const rows = document.querySelectorAll("#table tr");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let data = [];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>rows.forEach((row, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (i === 0) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const checks = row.querySelectorAll("input");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>data.push([</p>
+<p class="p1"><span class="Apple-converted-space">      </span>checks[0].checked,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>checks[1].checked,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>checks[2].checked,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>checks[3].checked</p>
+<p class="p1"><span class="Apple-converted-space">    </span>]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>localStorage.setItem(date, JSON.stringify({ staff, data }));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>updateHistory();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>alert("บันทึกแล้ว");</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// โหลด</p>
+<p class="p1">function loadData() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const date = document.getElementById("history").value;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const saved = JSON.parse(localStorage.getItem(date));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!saved) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("date").value = date;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("staff").value = saved.staff;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>createTable();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const rows = document.querySelectorAll("#table tr");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>saved.data.forEach((d, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const checks = rows[i+1].querySelectorAll("input");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>checks[0].checked = d[0];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>checks[1].checked = d[1];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>checks[2].checked = d[2];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>checks[3].checked = d[3];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>calc(checks[0]);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// history</p>
+<p class="p1">function updateHistory() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const select = document.getElementById("history");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>select.innerHTML = "";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Object.keys(localStorage).forEach(key =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const opt = document.createElement("option");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>opt.value = key;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>opt.text = key;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>select.appendChild(opt);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">// event</p>
+<p class="p1">document.getElementById("date").addEventListener("change", createTable);</p>
+<p class="p2"><br></p>
+<p class="p1">// init</p>
+<p class="p1">createTable();</p>
+<p class="p1">updateHistory();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
